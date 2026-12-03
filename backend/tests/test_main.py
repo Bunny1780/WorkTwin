@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from fastapi.testclient import TestClient
+from asgi_client import request
 
 from app.api.dependencies import get_agents_repository, get_openai_client, get_optional_agents_repository
 from app.core.config import get_settings
@@ -57,7 +57,7 @@ def test_health_does_not_expose_key(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     get_settings.cache_clear()
 
-    response = TestClient(app).get("/health")
+    response = request(app, "GET", "/health")
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "openai": "not_configured"}
@@ -72,7 +72,7 @@ def test_chat_uses_official_sdk_interface(monkeypatch):
     app.dependency_overrides[get_openai_client] = lambda: FakeOpenAIClient()
 
     try:
-        response = TestClient(app).post("/api/chat", json={"message": "Hello"})
+        response = request(app, "POST", "/api/chat", json={"message": "Hello"})
     finally:
         app.dependency_overrides.clear()
         get_settings.cache_clear()
@@ -89,7 +89,7 @@ def test_frontend_origin_can_call_chat_api(monkeypatch):
     monkeypatch.setenv("CORS_ORIGINS", "http://localhost:5173")
     get_settings.cache_clear()
     test_app = create_app()
-    response = TestClient(test_app).options(
+    response = request(test_app, "OPTIONS",
         "/api/chat",
         headers={
             "Origin": "http://localhost:5173",
@@ -107,7 +107,7 @@ def test_agent_profiles_can_be_created_listed_and_updated():
     app.dependency_overrides[get_agents_repository] = lambda: repository
 
     try:
-        create_response = TestClient(app).post(
+        create_response = request(app, "POST",
             "/api/agents",
             json={
                 "name": "Maya Chen",
@@ -117,8 +117,8 @@ def test_agent_profiles_can_be_created_listed_and_updated():
                 "expertise": ["Roadmaps"],
             },
         )
-        list_response = TestClient(app).get("/api/agents")
-        update_response = TestClient(app).patch(
+        list_response = request(app, "GET", "/api/agents")
+        update_response = request(app, "PATCH",
             f"/api/agents/{repository.profile.id}",
             json={"role": "Principal Product Manager", "expertise": ["Roadmaps", "Discovery"]},
         )
@@ -143,7 +143,7 @@ def test_chat_uses_selected_agent_profile(monkeypatch):
     app.dependency_overrides[get_optional_agents_repository] = lambda: repository
 
     try:
-        response = TestClient(app).post(
+        response = request(app, "POST",
             "/api/chat",
             json={"message": "Hello", "agent_id": str(repository.profile.id)},
         )
@@ -164,7 +164,7 @@ def test_agents_api_requires_supabase_configuration(monkeypatch):
     monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
     get_settings.cache_clear()
 
-    response = TestClient(app).get("/api/agents")
+    response = request(app, "GET", "/api/agents")
 
     get_settings.cache_clear()
     assert response.status_code == 503
