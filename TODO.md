@@ -72,3 +72,6 @@ Specification: [`docs/specs/gmail-oauth-connector.md`](docs/specs/gmail-oauth-co
 
 ## Frontend Tooling Maintenance
 - [x] [DONE] Restore ESLint 9 configuration. Lint runs with 0 errors and 5 React Fast Refresh warnings. The frontend production build passes.
+
+## Backend Test Maintenance
+- [x] [DONE] Use HTTPX ASGITransport in API tests. All 13 backend tests pass with warnings treated as errors, including the in-process health check.

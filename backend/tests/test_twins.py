@@ -1,4 +1,4 @@
-from fastapi.testclient import TestClient
+from asgi_client import request
 
 from app.main import app
 from app.api.dependencies import get_twin_repository
@@ -32,7 +32,7 @@ class FakeTwinRepository:
 def test_twin_directory_distinguishes_active_and_departed_employees():
     app.dependency_overrides[get_twin_repository] = lambda: FakeTwinRepository()
     try:
-        response = TestClient(app).get("/api/twins")
+        response = request(app, "GET", "/api/twins")
     finally:
         app.dependency_overrides.clear()
 
