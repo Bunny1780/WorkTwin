@@ -69,3 +69,6 @@ Specification: [`docs/specs/gmail-oauth-connector.md`](docs/specs/gmail-oauth-co
 - [ ] Add unit tests for state validation, refresh, normalization, deduplication, and access-scope rules.
 - [ ] Add integration and end-to-end tests for connect, callback, sync, restricted retrieval, and disconnect flows.
 - [ ] Run backend tests, frontend tests/build, security review, and deployed OAuth smoke test; then mark this phase complete.
+
+## Frontend Tooling Maintenance
+- [x] [DONE] Restore ESLint 9 configuration. Lint runs with 0 errors and 5 React Fast Refresh warnings. The frontend production build passes.
